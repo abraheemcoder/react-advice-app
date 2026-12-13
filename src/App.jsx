@@ -1,5 +1,7 @@
+import AdviceUI from "./components/AdviceUI";
+
 const App = () => {
-  return <div>App</div>;
+  return <AdviceUI />;
 };
 
 export default App;
