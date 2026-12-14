@@ -4,12 +4,14 @@ import axios from "axios";
 
 const AdviceUI = () => {
   const [advice, setAdvice] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDisabled, setIsDisabled] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchAdvice = async () => {
+  const getAdvice = async () => {
     try {
-      setLoading(true);
+      setIsLoading(true);
+      setIsDisabled(true);
       setError(null);
 
       const API_URL = import.meta.env.VITE_ADVICE_API_URL;
@@ -20,27 +22,41 @@ const AdviceUI = () => {
     } catch (error) {
       setError("Failed to fetch advice. Please try again.");
     } finally {
-      setLoading(false);
+      setIsLoading(false);
+
+      // Enable the button after 2 seconds
+      setTimeout(() => {
+        setIsDisabled(false);
+      }, 2000);
     }
   };
   return (
-    <main className="h-screen px-2.5 bg-black text-white grid place-items-center">
+    <main className="min-h-screen px-2.5 bg-black text-white grid place-items-center">
       {/* Container */}
-      <section className="max-w-150 min-w-75 py-7 px-5 text-center border-2 rounded-2xl">
+      <section className="w-full max-w-150 min-w-75 py-7 px-5 text-center border-2 rounded-2xl">
         {/* Title */}
         <h1 className="text-2xl font-bold mb-5">Get Random Advice</h1>
         {/* Advice */}
         <article className="py-3 px-2 border rounded-2xl">
-          <Advice advice={advice} />
-          {error && <p role="alert">{error}</p>}
+          {isLoading ? (
+            <p role="status">loading advice...</p>
+          ) : error ? (
+            <p role="alert">{error}</p>
+          ) : (
+            <Advice advice={advice} />
+          )}
         </article>
         {/* Button */}
         <button
-          className="w-25 mt-2.5 py-1.5 border-2 rounded-2xl cursor-pointer"
-          onClick={fetchAdvice}
-          disabled={loading}
+          className="w-28 mt-2.5 py-1.5 font-bold border-2 rounded-2xl cursor-pointer hover:bg-white hover:text-black disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={getAdvice}
+          disabled={isLoading || isDisabled}
         >
-          {loading ? "loading..." : "Get Advice"}
+          {isLoading
+            ? "loading..."
+            : isDisabled
+              ? "Please wait..."
+              : "Get Advice"}
         </button>
       </section>
     </main>
